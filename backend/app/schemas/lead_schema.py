@@ -8,6 +8,13 @@ class LeadCreate(BaseModel):
     email: str
     phone: str
     company: Optional[str] = None
+    website: Optional[str] = None
+    job_title: Optional[str] = None
+    industry: Optional[str] = None
+    company_size: Optional[str] = None
+    timeline: Optional[str] = None
+    authority: Optional[str] = None
+    current_solution: Optional[str] = None
     budget: Optional[str] = None
     source: Optional[str] = None
     data: Optional[Any] = None
@@ -19,6 +26,13 @@ class LeadOut(BaseModel):
     email: str
     phone: str
     company: Optional[str]
+    website: Optional[str]
+    job_title: Optional[str]
+    industry: Optional[str]
+    company_size: Optional[str]
+    timeline: Optional[str]
+    authority: Optional[str]
+    current_solution: Optional[str]
     budget: Optional[str]
     source: Optional[str]
     data: Optional[Any]

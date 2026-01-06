@@ -27,6 +27,19 @@ def check_phone(payload: PhoneInput):
         valid = False
         region = None
 
+
+    # -------- EARLY EXIT IF INVALID FORMAT --------
+    if not valid:
+        return {
+            "phone": number,
+            "score": 0.0,
+            "is_genuine": False,
+            "type": "invalid",
+            "reason": "Invalid phone number format (parsed by phonenumbers lib)",
+            "parsed_valid": False,
+            "region": region
+        }
+
     # -------- LLM PROMPT --------
     prompt = f"""
     You are a strictly JSON-only API. 

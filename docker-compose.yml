@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   mysql:
     image: mysql:8.0
@@ -10,7 +8,7 @@ services:
       MYSQL_USER: agent
       MYSQL_PASSWORD: agentpass
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
@@ -22,6 +20,8 @@ services:
     container_name: backend
     env_file:
       - ./backend/.env
+    environment:
+      - AGENTS_URL=http://agents:8010
     depends_on:
       - mysql
     ports:
@@ -36,7 +36,7 @@ services:
       context: ./frontend
     container_name: frontend
     ports:
-      - "5173:80"
+      - "3005:80"
     depends_on:
       - backend
     networks:
@@ -70,11 +70,32 @@ services:
       COMPANY_TOOL_URL: http://mcp_service:9000/tools/company_enrich
       MESSAGE_TOOL_URL: http://mcp_service:9000/tools/intent
       AGGREGATOR_URL: http://mcp_service:9000/tools/aggregate
+      MCP_URL: http://mcp_service:9000/tools
       BACKEND_URL: http://backend:8000
+
     ports:
       - "8010:8010"
     env_file:
       - ./agents/.env # OPTIONAL → BETTER than loading mcp env
+    volumes:
+      - ./agents:/app # Live Reload Code & config
+    networks:
+      - agent_network
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok_tunnel
+    restart: always
+    command:
+      - "http"
+      - "agents:8010"
+      - "--log=stdout"
+    env_file:
+      - ./agents/.env
+    depends_on:
+      - agents
+    ports:
+      - "4040:4040"
     networks:
       - agent_network
 

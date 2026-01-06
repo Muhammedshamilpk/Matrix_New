@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -190,7 +191,7 @@ User Message:
 ${formData.message}
             `.trim();
 
-            const response = await fetch('http://localhost:8000/api/leads', {
+            const response = await fetch('http://127.0.0.1:8000/api/leads', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -198,17 +199,28 @@ ${formData.message}
                     email: formData.email,
                     phone: formData.phone,
                     company: formData.company,
+                    website: formData.website,
+                    job_title: formData.jobTitle,
+                    industry: formData.industry,
+                    company_size: formData.companySize,
+                    timeline: formData.timeline,
+                    authority: formData.authority,
+                    current_solution: formData.currentSolution,
+                    budget: formData.budget,
+                    source: 'web_qualification_form',
                     data: {
-                        // Pass individual fields for structured data if needed
+                        // Pass individual fields for structured data
                         job_title: formData.jobTitle,
                         authority: formData.authority,
                         company_size: formData.companySize,
                         industry: formData.industry,
                         budget: formData.budget,
+                        website: formData.website,
                         timeline: formData.timeline,
+                        current_solution: formData.currentSolution,
                         pain_points: formData.painPoints,
 
-                        // Pass the narrative to the 'message' field which the AI heavily weights
+                        // Pass the narrative
                         message: qualificationNarrative,
                         source: 'web_qualification_form'
                     }
@@ -222,19 +234,19 @@ ${formData.message}
             let updatedLead = lead;
             let emailStatus = false;
             let attempts = 0;
-            const maxAttempts = 10;
+            const maxAttempts = 20; // Increased to 20 seconds for better high-tech experience
 
             while (attempts < maxAttempts) {
                 attempts++;
 
                 // 1. Check Lead Status
-                const updatedResponse = await fetch(`http://localhost:8000/api/leads`);
+                const updatedResponse = await fetch(`http://127.0.0.1:8000/api/leads`);
                 const leads = await updatedResponse.json();
                 updatedLead = leads.find(l => l.id === lead.id);
 
                 // 2. Check Logs for Email
                 try {
-                    const logsResponse = await fetch(`http://localhost:8000/api/leads/${lead.id}/logs`);
+                    const logsResponse = await fetch(`http://127.0.0.1:8000/api/leads/${lead.id}/logs`);
                     const logs = await logsResponse.json();
 
                     const emailLog = logs.find(l =>

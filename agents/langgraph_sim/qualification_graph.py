@@ -10,73 +10,75 @@ def run_qualification(payload: dict):
     # message contains the full form narrative including budget, timeline, etc.
     message = payload.get("message", "") or ""
 
-    score = 0
-    decision = "NURTURE"
-    confidence = 0.5
-
     # ----------------------------------------
-    # "Smart" Simulation Logic based on Keywords
+    # ACTUAL LLM QUALIFICATION (Llama-3 via Groq)
     # ----------------------------------------
+    import os
+    import json
+    from groq import Groq
+    
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-    # 1. Budget Scoring
-    if "$100k+" in message:
-        score += 40
-    elif "$50k-100k" in message:
-        score += 30
-    elif "$10k-50k" in message:
-        score += 15
-    elif "No Budget" in message:
-        score -= 10
+    prompt = f"""
+    You are an expert Sales Development Representative (SDR). Your job is to strictly qualify this inbound lead.
+    
+    Analyze the following lead data:
+    Name: {name}
+    Company: {company}
+    Details: 
+    {message}
 
-    # 2. Timeline Scoring
-    if "ASAP" in message:
-        score += 30
-    elif "1-3 Months" in message:
-        score += 20
-    elif "3-6 Months" in message:
-        score += 10
-    elif "Just Browsing" in message:
-        score -= 20
+    Qualify this lead into one of these 4 Tiers:
+    1. HOT (High Budget $50k+, Urgent Timeline, Decision Maker) - MUST have high budget.
+    2. QUALIFIED (Good budget $10k-50k, standard timeline)
+    3. WARM (Low budget <$10k but good profile, or early stage)
+    4. NURTURE (No budget, just browsing, student, or low intent)
 
-    # 3. Authority Scoring
-    if "Decision Maker" in message:
-        score += 20
-    elif "Champion" in message:
-        score += 15
-    elif "Influencer" in message:
-        score += 10
+    CRITICAL RULES:
+    - If Budget is "< $10k", the Max Tier is WARM. Never HOT.
+    - If Budget is "No Budget", the Tier must be NURTURE.
+    - High Urgency (ASAP) alone does not make it HOT if budget is low.
 
-    # 4. Company Size Scoring (Enterprise bonus)
-    if "1000+" in message or "201-1000" in message:
-        score += 10
+    Assign a score (0.0 to 1.0) and a confidence level (0.0 to 1.0).
+
+    Output ONLY valid JSON in this format:
+    {{
+        "decision": "HOT | QUALIFIED | WARM | NURTURE",
+        "score": 0.85,
+        "confidence": 0.9,
+        "reason": "Short explanation..."
+    }}
+    """
+
+    try:
+        response = client.chat.completions.create(
+            model="llama-3.1-8b-instant",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.1
+        )
         
-    # 5. Base Score for valid contact info
-    if name and company:
-        score += 5
-
-    # Normalize Score (Cap at 100, Min at 0)
-    score = max(0, min(score, 100))
-    normalized_score = score / 100.0
-
-    # Determine Decision Tier
-    if normalized_score >= 0.8:
-        decision = "HOT"
-        confidence = 0.95
-    elif normalized_score >= 0.6:
-        decision = "QUALIFIED"
-        confidence = 0.85
-    elif normalized_score >= 0.35:
-        decision = "WARM"
-        confidence = 0.70
-    else:
+        raw_content = response.choices[0].message.content.strip()
+        
+        # Safe JSON parsing
+        try:
+            result = json.loads(raw_content)
+        except:
+            json_str = raw_content[raw_content.index("{"): raw_content.rindex("}") + 1]
+            result = json.loads(json_str)
+            
+        decision = result.get("decision", "NURTURE")
+        normalized_score = result.get("score", 0.0)
+        confidence = result.get("confidence", 0.0)
+        
+    except Exception as e:
+        print(f"LLM Qualification Failed: {e}")
+        # Fallback to simple keyword search if LLM fails
         decision = "NURTURE"
-        confidence = 0.60
-
-    # Special Override: If explicitly "No Budget" AND "Just Browsing", force Nurture
-    if "No Budget" in message and "Just Browsing" in message:
-        decision = "NURTURE"
-        normalized_score = 0.1
-        confidence = 0.9
+        normalized_score = 0.3
+        confidence = 0.5
+        if "Budget" in message and "ASAP" in message:
+            decision = "QAULIFIED"
+            normalized_score = 0.7
 
     return {
         "lead_id": payload.get("lead_id"),

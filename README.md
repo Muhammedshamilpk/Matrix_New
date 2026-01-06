@@ -25,7 +25,9 @@ MatrixLead.ai is an intelligent lead management system that automatically qualif
 
 - **Multi-Tool Lead Analysis**: Email validation, phone verification, company enrichment, intent detection
 - **AI-Powered Scoring**: Weighted scoring with industry and intent bonuses
-- **Automatic Email Outreach**: Personalized emails sent to qualified leads
+- **Dual-Channel Automation**: 
+  - **Email Outreach** - Personalized emails via SMTP
+  - **WhatsApp Messages** - Automated WhatsApp via Meta Cloud API (FREE)
 - **Risk Detection**: Identifies disposable emails, fake companies, spam patterns
 - **Confidence Scoring**: Measures data quality and completeness
 - **Dashboard UI**: Modern interface for lead management
@@ -35,7 +37,11 @@ MatrixLead.ai is an intelligent lead management system that automatically qualif
 ```
 Frontend (React) → Backend (FastAPI) → Agents (Qualification) → MCP Tools
                                               ↓
-                                        Email Service (SMTP)
+                                    ┌─────────┴─────────┐
+                                    ↓                   ↓
+                              Email Service      WhatsApp Service
+                                (SMTP)           (Meta Cloud API)
+                                                    FREE!
 ```
 
 ## 🚀 Quick Start
@@ -52,26 +58,32 @@ python setup_email.py
 # Follow the interactive prompts
 ```
 
-### 3. Start Services
+### 3. Configure WhatsApp (Optional but Recommended)
+```bash
+python setup_whatsapp.py
+# Follow the interactive prompts
+```
+
+### 4. Start Services
 ```bash
 docker-compose up -d
 ```
 
-### 4. Test the System
+### 5. Test the System
 ```bash
 python test_flow.py
 ```
 
 ## 📊 Qualification Tiers
 
-| Tier | Score | Action | Email Sent |
-|------|-------|--------|------------|
-| 🔥 **HOT** | ≥88% | Immediate contact | ✅ Yes |
-| ⭐ **QUALIFIED** | ≥75% | Contact within 24h | ✅ Yes |
-| 🌡️ **WARM** | ≥65% | Contact within 48h | ✅ Yes |
-| 🌱 **NURTURE** | ≥50% | Drip campaign | ❌ No |
-| 👁️ **REVIEW** | ≥35% | Manual review | ❌ No |
-| ❌ **NOT_QUALIFIED** | <35% | Reject | ❌ No |
+| Tier | Score | Action | Email Sent | WhatsApp Sent |
+|------|-------|--------|------------|---------------|
+| 🔥 **HOT** | ≥88% | Immediate contact | ✅ Yes | ✅ Yes |
+| ⭐ **QUALIFIED** | ≥75% | Contact within 24h | ✅ Yes | ✅ Yes |
+| 🌡️ **WARM** | ≥65% | Contact within 48h | ✅ Yes | ✅ Yes |
+| 🌱 **NURTURE** | ≥50% | Drip campaign | ❌ No | ❌ No |
+| 👁️ **REVIEW** | ≥35% | Manual review | ❌ No | ❌ No |
+| ❌ **NOT_QUALIFIED** | <35% | Reject | ❌ No | ❌ No |
 
 ## 📁 Project Structure
 
@@ -86,30 +98,23 @@ MatrixNew/
 ├── agents/            # Lead qualification agents
 │   ├── agent_runner.py      # Main agent orchestrator
 │   ├── sales_agent.py       # Email sending agent
-│   └── email_service.py     # SMTP email service
+│   ├── email_service.py     # SMTP email service
+│   ├── whatsapp_service.py  # WhatsApp automation service
+│   └── whatsapp_bulk_sender.py # Bulk messaging tool
 ├── mcp/               # MCP tools (microservices)
-│   ├── aggregator/    # Score aggregation & decision logic
-│   ├── email_tool/    # Email validation
-│   ├── phone_tool/    # Phone verification
-│   ├── company_tool/  # Company enrichment
-│   ├── name_tool/     # Name validation
-│   └── intent_tool/   # Message intent analysis
+├── setup_whatsapp.py  # WhatsApp setup script
 └── test_flow.py       # End-to-end test script
 ```
 
 ## 🔧 Configuration
 
-### Email Service Setup
+### WhatsApp Service Setup (FREE)
 
-1. **Gmail** (Recommended for testing):
-   - Enable 2FA on your Google account
-   - Generate App Password: https://myaccount.google.com/apppasswords
-   - Add to `agents/.env`
-
-2. **Production** (SendGrid/SES recommended):
-   - Better deliverability
-   - Higher sending limits
-   - Advanced analytics
+1. **Meta Cloud API** (Recommended - 1,000 FREE messages/month):
+   - Create Meta Developer account: https://developers.facebook.com/
+   - Create app and add WhatsApp product
+   - Get Phone Number ID and Access Token
+   - Run: `python setup_whatsapp.py`
 
 See `agents/.env.example` for configuration templates.
 
@@ -134,7 +139,7 @@ curl http://localhost:8000/api/leads
 ```
 
 ### Dashboard
-Open http://localhost:3000 in your browser
+Open http://localhost:3005 in your browser
 
 ## 🧪 Testing
 

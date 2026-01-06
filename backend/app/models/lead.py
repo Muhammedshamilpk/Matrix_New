@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, Integer, String, DateTime, JSON, Float, Boolean
+    Column, Integer, String, Text, DateTime, JSON, Float, Boolean
 )
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -17,12 +17,19 @@ class Lead(Base):
     name = Column(String(200))
     email = Column(String(200))
     phone = Column(String(100))
-    company = Column(String(200))
+    company = Column(String(200), nullable=True)
+    website = Column(String(500), nullable=True)
+    job_title = Column(String(200), nullable=True)
+    industry = Column(String(200), nullable=True)
+    company_size = Column(String(100), nullable=True)
+    timeline = Column(String(100), nullable=True)
+    authority = Column(String(100), nullable=True)
+    current_solution = Column(Text, nullable=True)
     budget = Column(String(100), nullable=True)
     source = Column(String(100), nullable=True)
 
     # Data stored from form/website
-    data = Column(JSON)
+    data = Column(JSON, nullable=True)
 
     # AI / Agent status tracking
     messages = Column(JSON, default=[])         # Chat history

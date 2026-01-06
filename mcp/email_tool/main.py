@@ -136,6 +136,9 @@ def check_email(payload: EmailInput):
 
     domain = normalized.split("@")[-1]
 
+    # Whitelist of common providers that should NOT be penalized
+    COMMON_PROVIDERS = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com"}
+
     # Check for known disposable domains
     if domain in DISPOSABLE_DOMAINS:
         return {
@@ -150,7 +153,8 @@ def check_email(payload: EmailInput):
     # 2️⃣ LLM ANALYSIS (only when email is valid)
     # -------------------------------------------
     prompt = f"""
-    Analyze this email and classify it:
+    Analyze this email and classify it.
+    IMPORTANT: Do NOT penalize common personal domains like @gmail.com or @outlook.com if they look like a real person's name.
 
     Email: {email}
 
@@ -160,9 +164,12 @@ def check_email(payload: EmailInput):
       "email": "{email}",
       "type": "business | personal | spammy | disposable | bot | unknown",
       "score": 0.0,
-      "is_likely_genuine": false,
+      "is_likely_genuine": true,
       "reason": "short explanation"
     }}
+
+    - If it's a major provider (@gmail, etc.) and looks like a real name, mark "is_likely_genuine": true and give a score > 0.8.
+    - If it looks like a bot (random characters), mark as "bot" and give low score.
 
     Ensure the JSON is VALID and contains no extra text.
     """

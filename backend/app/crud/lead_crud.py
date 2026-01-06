@@ -31,14 +31,65 @@ from app.schemas.lead_schema import LeadCreate
 # CREATE NEW LEAD
 # -----------------------------
 def create_lead(db: Session, lead: LeadCreate):
+    # Auto-extract all fields from data if not provided at top level
+    budget = lead.budget
+    source = lead.source
+    website = lead.website
+    job_title = lead.job_title
+    industry = lead.industry
+    company_size = lead.company_size
+    timeline = lead.timeline
+    authority = lead.authority
+    current_solution = lead.current_solution
+    
+    raw_data = lead.data if isinstance(lead.data, dict) else {}
+    
+    # Fallback to data content if top-level is empty
+    if not budget: budget = raw_data.get("budget")
+    if not source: source = raw_data.get("source")
+    if not website: website = raw_data.get("website") or raw_data.get("Website")
+    if not job_title: job_title = raw_data.get("job_title") or raw_data.get("jobTitle")
+    if not industry: industry = raw_data.get("industry")
+    if not company_size: company_size = raw_data.get("company_size")
+    if not timeline: timeline = raw_data.get("timeline")
+    if not authority: authority = raw_data.get("authority")
+    if not current_solution: current_solution = raw_data.get("current_solution") or raw_data.get("currentSolution")
+
+    # PRETTIFY the raw data structure for easy reading in DB client
+    formatted_data = {
+        "submission": {
+            "name": lead.name,
+            "email": lead.email,
+            "phone": lead.phone,
+            "company": lead.company,
+            "website": website,
+            "job_title": job_title,
+            "industry": industry,
+            "company_size": company_size,
+            "timeline": timeline,
+            "authority": authority,
+            "current_solution": current_solution,
+            "budget": budget,
+            "source": source
+        },
+        "raw_details": raw_data
+    }
+
     new_lead = Lead(
         name=lead.name,
         email=lead.email,
         phone=lead.phone,
         company=lead.company,
-        budget=lead.budget,
-        source=lead.source,
-        data=lead.data
+        website=website,
+        job_title=job_title,
+        industry=industry,
+        company_size=company_size,
+        timeline=timeline,
+        authority=authority,
+        current_solution=current_solution,
+        budget=budget,
+        source=source,
+        data=formatted_data
     )
     db.add(new_lead)
     db.commit()

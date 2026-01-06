@@ -7,3 +7,4 @@ starlette
 phonenumbers
 requests
 email-validator
+duckduckgo-search

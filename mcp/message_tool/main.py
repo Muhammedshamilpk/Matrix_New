@@ -99,11 +99,14 @@ def looks_spammy(text: str) -> bool:
     t = text.lower()
 
     spam_words = [
-        "free", "offer", "buy now", "click here", "limited time",
-        "winner", "congratulations", "earn money", "guarantee"
+        "limited time", "winner", "congratulations", "earn money", "guarantee"
     ]
 
     if len(text.strip()) < 3:
+        return True
+
+    # Check for excessive special characters or digits
+    if re.search(r"[!$#%]{3,}", text):
         return True
 
     return any(w in t for w in spam_words)

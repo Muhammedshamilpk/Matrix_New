@@ -11,6 +11,7 @@ function App() {
         <Route path="/" element={<Home />} />
 
         <Route path="/qualify" element={<LeadQualificationForm />} />
+        <Route path="/form" element={<LeadQualificationForm />} />
 
         <Route
           path="/dashboard"

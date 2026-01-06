@@ -206,14 +206,15 @@ def check_name(payload: NameInput):
     result.setdefault("suspicion", "unsure")
 
     # Score normalization
-    suspicion = result.get("suspicion", "unsure")
-    result["score"] = {
-        "normal": 0.9,
-        "rare": 0.6,
-        "bot_like": 0.3,
-        "fake": 0.1,
-        "unsure": 0.4
-    }.get(suspicion, 0.4)
+    if "score" not in result or result["score"] == 0.0:
+        suspicion = result.get("suspicion", "unsure")
+        result["score"] = {
+            "normal": 0.9,
+            "rare": 0.6,
+            "bot_like": 0.3,
+            "fake": 0.1,
+            "unsure": 0.4
+        }.get(suspicion, 0.4)
 
     result.setdefault("reason", "No explanation provided")
 

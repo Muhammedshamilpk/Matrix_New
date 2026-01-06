@@ -69,7 +69,7 @@ class EmailService:
             server.send_message(msg)
             server.quit()
             
-            logger.info(f"✅ Email sent successfully to {to_email}")
+            logger.info(f"[OK] Email sent successfully to {to_email}")
             return {
                 "status": "sent",
                 "message": f"Email sent to {to_email}",
@@ -99,7 +99,8 @@ class EmailService:
 
 def generate_qualified_lead_email(lead_data: dict) -> dict:
     """
-    Generate personalized plain text email content for qualified leads.
+    Generate personalized plain text email content for leads.
+    Handles both Qualified (Success) and Unqualified (Rejection) scenarios.
     
     Args:
         lead_data: Dictionary containing lead information
@@ -109,60 +110,63 @@ def generate_qualified_lead_email(lead_data: dict) -> dict:
     """
     name = lead_data.get("name", "there")
     company = lead_data.get("company", "your company")
-    score = lead_data.get("score", 0)
     decision = lead_data.get("decision", "QUALIFIED")
-    confidence = lead_data.get("confidence", 0)
     
-    # Customize based on decision tier
-    if decision == "HOT":
-        subject = f"Exclusive Opportunity for {company}"
-        greeting = f"Hi {name},"
-        intro = f"I noticed your inquiry and wanted to reach out personally. Based on your profile, I believe we have an exceptional opportunity that aligns perfectly with {company}'s needs."
-        urgency = "I'd love to schedule a call this week to discuss how we can help."
-    elif decision == "QUALIFIED":
-        subject = f"Great fit for {company} - Let's connect"
-        greeting = f"Hello {name},"
-        intro = f"Thank you for your interest! I've reviewed your information and I'm excited to discuss how we can help {company} achieve its goals."
-        urgency = "I'd like to schedule a brief call within the next few days."
-    elif decision == "WARM":
-        subject = f"Following up on your inquiry - {company}"
-        greeting = f"Hi {name},"
-        intro = f"I wanted to follow up on your recent inquiry. I'd love to learn more about {company} and explore how we might be able to help."
-        urgency = "Let's schedule a call when you have time."
-    else:
-        subject = f"Thank you for your interest"
-        greeting = f"Hello {name},"
-        intro = f"Thank you for reaching out to us. We'd like to learn more about {company}'s needs."
-        urgency = "Feel free to reach out when you're ready to discuss further."
-    
-    # Plain text email body
-    body = f"""{greeting}
+    bot_username = os.getenv('TELEGRAM_BOT_USERNAME', 'MatrixLead_Bot')
+    telegram_link = f"https://t.me/{bot_username}"
 
-{intro}
+    # SUCCESS PATH: HOT, QUALIFIED, WARM
+    if decision in ["HOT", "QUALIFIED", "WARM"]:
+        if decision == "HOT":
+            subject = f"Exclusive Opportunity for {company}"
+        elif decision == "QUALIFIED":
+            subject = f"Great fit for {company} - Let's connect"
+        else: # WARM
+            subject = f"Following up on your inquiry - {company}"
 
-WHY WE THINK THIS IS A GREAT FIT:
-- Match Score: {int(score * 100)}% - {decision} Priority
-- Confidence Level: {int(confidence * 100)}%
-- Personalized solution for {company}
+        # Success Body with Neo Link
+        body = f"""Hi {name},
 
-I'd love to schedule a brief 15-minute call to discuss:
-- Your current challenges and goals
-- How our AI-powered solutions can help
-- A personalized demo tailored to {company}
+Thank you for taking the time to share your details with us.
+We’ve reviewed your information and your requirements look like a great fit 👍
 
-{urgency}
+To move forward quickly and give you instant updates, we’ve set up a dedicated Telegram assistant where you can:
 
-Schedule a call: https://calendly.com/your-calendar
+• Get faster responses
+• Share additional details
+• Receive updates and next steps instantly
 
-Looking forward to connecting!
+👉 **Join our Telegram Bot here:**
+{telegram_link}
+
+Once you join, our system will guide you automatically.
+
+Looking forward to connecting with you.
 
 Best regards,
-Your Sales Team
+The MatrixLead Team
 MatrixLead AI
+{os.getenv('FROM_EMAIL', 'support@matrixlead.ai')}
+"""
 
----
-This email was sent because you expressed interest in our services.
-If you'd prefer not to receive these emails, please let us know.
+    # REJECTION PATH: NURTURE, REVIEW, NOT_QUALIFIED, etc.
+    else:
+        subject = "Regarding your application with MatrixLead"
+        
+        body = f"""Hi {name},
+
+Thank you for reaching out and sharing your details with us.
+
+After reviewing the information provided, we feel that your current requirements may not be the right fit for our services at this time. Because of this, we won’t be able to move forward right now.
+
+That said, we truly appreciate your interest, and you’re welcome to reach out again in the future if your needs change.
+
+Wishing you all the best.
+
+Kind regards,
+The MatrixLead Team
+MatrixLead AI
+{os.getenv('FROM_EMAIL', 'support@matrixlead.ai')}
 """
     
     return {

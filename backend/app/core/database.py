@@ -6,10 +6,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+# Default to mysql service for Docker
+DATABASE_URL = os.getenv("DATABASE_URL", "mysql+pymysql://agent:agentpass@mysql:3306/agentdb")
 
 connect_args = {}
-if "sqlite" in DATABASE_URL:
+if DATABASE_URL and "sqlite" in DATABASE_URL:
     connect_args = {"check_same_thread": False}
 
 engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)

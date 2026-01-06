@@ -42,11 +42,11 @@ build/
 coverage/
 
 # Environment Variables
-.env
+# .env
 .env.local
 .env.*
 !.env.example
-*.env
+# *.env
 
 # SQLite
 *.db

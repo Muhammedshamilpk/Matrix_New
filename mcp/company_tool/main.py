@@ -100,14 +100,14 @@
 #         cleaned["score"] = 0.5
 
 #     return cleaned
-
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from dotenv import load_dotenv
 import os, json, re
-from typing import Dict, Any
+from typing import Dict, Any, Optional, Union
 from groq import Groq
+
+from .search_util import search_company_info
 
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -117,6 +117,10 @@ router = APIRouter()
 
 class CompanyInput(BaseModel):
     company: str
+    website: Optional[str] = None
+    role: Optional[str] = None
+    industry: Optional[str] = None
+    size: Optional[str] = None
 
 
 # -------------------------------
@@ -135,7 +139,8 @@ def looks_fake_company(name: str) -> bool:
         return True
     if n.isnumeric():
         return True
-    if any(char.isdigit() for char in n):
+    # If name is just "company" or "test company"
+    if n in ["test company", "unknown"]:
         return True
     return False
 
@@ -172,7 +177,11 @@ def safe_parse_json(text: str) -> Dict[str, Any]:
 @router.post("/tools/company_enrich")
 def enrich_company(payload: CompanyInput):
 
-    company = payload.company.strip()
+    company = payload.company.strip() or "Unknown"
+    website_provided = payload.website or "Unknown"
+    role = payload.role or "Unknown"
+    reported_industry = payload.industry or "Unknown"
+    reported_size = payload.size or "Unknown"
 
     # -------------------------------
     # 1️⃣ RULE-BASED EARLY RETURN  
@@ -185,35 +194,57 @@ def enrich_company(payload: CompanyInput):
             "industry": "unknown",
             "website": None,
             "score": 0.1,
+            "verification_score": 0.1,
             "reason": "Company name appears generic, placeholder, or invalid."
         }
 
     # -------------------------------
-    # 2️⃣ LLM PROMPT
+    # 2️⃣ WEB SEARCH FOR PROOF
+    # -------------------------------
+    print(f"[SEARCH] Verifying company: {company} (Provided Website: {website_provided})...")
+    search_data = search_company_info(company, website_provided)
+    print(f"[DEBUG] Search results snippet: {search_data[:200]}...")
+
+    # -------------------------------
+    # 3️⃣ LLM PROMPT (Deep Verification with Search Data)
     # -------------------------------
     prompt = f"""
-Analyze the company name: "{company}"
+    You are a Company & Profile Verification Agent. 
+    Your goal is to verify if a company exists based on provided search results and your knowledge.
 
-Identify:
-- is_real: true or false
-- size: small | medium | large | unknown
-- industry: string or "unknown"
-- website: URL or null
-- score: 0.0 to 1.0 (trust/confidence)
-- reason: short explanation
+    LEAD DETAILS:
+    - Company: "{company}"
+    - Provided Website: "{website_provided}"
+    - Declared Job Title/Role: "{role}"
+    - Declared Industry: "{reported_industry}"
+    - Declared Size: "{reported_size}"
 
-Respond ONLY in proper JSON:
+    WEB SEARCH RESULTS:
+    {search_data}
 
-{{
-  "company": "{company}",
-  "is_real": true,
-  "size": "medium",
-  "industry": "technology",
-  "website": "https://example.com",
-  "score": 0.0,
-  "reason": ""
-}}
-"""
+    TASK:
+    1. EXISTANCE CHECK: Look at the WEB SEARCH RESULTS. Does this company actually exist? (Check titles, snippets, social media, or local listings).
+    2. If you find ANY credible evidence of this company (including smaller companies, local businesses, or startups), set "is_real": true.
+    3. Calculate a 'verification_score' (0 to 1) based on existence:
+       - 0.85+: Confirmed existence via official website, LinkedIn, or multiple search results.
+       - 0.60+: Likely existence via a single social profile, local directory, or news mention.
+       - 0.0-0.5: No trace found or obviously fake.
+    4. Set the 'score' (0 to 1) for the company. If it exists, the score should be high (0.8+).
+
+    Respond ONLY in proper JSON:
+
+    {{
+      "company": "{company}",
+      "is_real": true,
+      "size": "actual size (small/medium/large)",
+      "industry": "actual industry",
+      "website": "official URL found in search",
+      "verification_score": 0.0,
+      "score": 0.0,
+      "consistency_check": "Pass/Fail/Partial",
+      "reason": "Briefly state where you found the company proof"
+    }}
+    """
 
     try:
         resp = client.chat.completions.create(
@@ -225,6 +256,7 @@ Respond ONLY in proper JSON:
         raise HTTPException(status_code=500, detail=f"LLM error: {e}")
 
     raw = resp.choices[0].message.content
+    print(f"[DEBUG] COMPANY LLM RAW: {raw}")
 
     # -------------------------------
     # 3️⃣ TRY PARSING JSON SAFELY
@@ -249,9 +281,10 @@ Respond ONLY in proper JSON:
     cleaned = {
         "company": parsed.get("company", company),
         "is_real": bool(parsed.get("is_real", False)),
-        "size": parsed.get("size", "unknown"),
-        "industry": parsed.get("industry", "unknown"),
+        "size": parsed.get("size", reported_size),
+        "industry": parsed.get("industry", reported_industry),
         "website": parsed.get("website", None),
+        "consistency_check": parsed.get("consistency_check", "Unknown"),
         "reason": parsed.get("reason", "No explanation provided")
     }
 
@@ -261,5 +294,22 @@ Respond ONLY in proper JSON:
         cleaned["score"] = max(0.0, min(1.0, score))
     except:
         cleaned["score"] = 0.5
+
+    # FORCE high score for real companies
+    if cleaned["is_real"] and cleaned["score"] < 0.7:
+        print(f"[RESCUE] Company is real but score was low ({cleaned['score']}). Boosting to 0.7.")
+        cleaned["score"] = 0.7
+
+    try:
+        raw_v_score = parsed.get("verification_score")
+        if raw_v_score is None:
+            raw_v_score = cleaned.get("score", 0.7)
+        v_score = float(raw_v_score)
+        
+        cleaned["verification_score"] = max(0.0, min(1.0, v_score))
+        if cleaned["is_real"] and cleaned["verification_score"] < 0.7:
+            cleaned["verification_score"] = 0.7
+    except:
+        cleaned["verification_score"] = cleaned.get("score", 0.7)
 
     return cleaned

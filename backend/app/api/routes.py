@@ -14,9 +14,10 @@ def create_new_lead(lead: LeadCreate, background_tasks: BackgroundTasks, db: Ses
     
     new_lead = create_lead(db, lead)
     
-    # Trigger Qualification
-    from app.api.internal_routes import trigger_qualification
-    background_tasks.add_task(trigger_qualification, new_lead.id, db)
+    # Trigger Qualification in the BACKGROUND so the user doesn't wait
+    from app.api.internal_routes import background_lead_qualification
+    background_tasks.add_task(background_lead_qualification, new_lead.id)
+    print(f"[ASYNC] Qualification tasked for lead {new_lead.id}")
     
     return new_lead
 

@@ -1,4 +1,8 @@
-print("🎉 MAIN.PY IS RUNNING")
+print("Main script starting...")
+import sys
+import os
+# Add the 'backend' directory to sys.path
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi import FastAPI
 from sqlalchemy.exc import OperationalError
@@ -45,24 +49,24 @@ def home():
 # ---------------------------
 def wait_for_mysql():
     from app.core.database import DATABASE_URL
-    if "sqlite" in DATABASE_URL:
-        print("⚡ Using SQLite, skipping MySQL wait...")
+    if DATABASE_URL and "sqlite" in DATABASE_URL:
+        print("[SQLITE] Using SQLite, skipping MySQL wait...")
         return True
 
-    print("⏳ Waiting for MySQL to be ready...")
+    print(f"[WAIT] Waiting for MySQL to be ready at {DATABASE_URL}...")
     retries = 20
 
     while retries > 0:
         try:
             with engine.connect() as conn:
-                print("✅ MySQL is ready!")
+                print("[OK] MySQL is ready!")
                 return True
-        except OperationalError:
+        except Exception as e:
             retries -= 1
-            print("❌ MySQL not ready, retrying in 3 seconds...")
+            print(f"[ERROR] MySQL not ready ({e}), retrying in 3 seconds...")
             time.sleep(3)
 
-    print("❌ Could not connect to MySQL")
+    print("[FATAL] Could not connect to MySQL")
     return False
 
 # ---------------------------
@@ -71,8 +75,12 @@ def wait_for_mysql():
 @app.on_event("startup")
 def startup_event():
     if wait_for_mysql():
-        print("🛠 Creating tables...")
+        print("[DB] Creating tables...")
         Base.metadata.create_all(bind=engine)
-        print("✅ Tables created successfully.")
+        print("[OK] Tables created successfully.")
     else:
         raise Exception("Database not ready - startup failed")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)

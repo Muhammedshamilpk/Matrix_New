@@ -21,26 +21,22 @@ async def generate_followup(lead_data: dict):
     decision = lead_data.get("decision", "REVIEW")
     email = lead_data.get("email")
     
-    # Only generate emails for qualified leads
-    if decision in ["HOT", "QUALIFIED", "WARM"]:
-        if not email:
-            logger.warning(f"Lead {lead_data.get('lead_id')} has no email address")
-            return None
-        
-        # Generate personalized email content
-        email_content = generate_qualified_lead_email(lead_data)
-        
-        return {
-            "to_email": email,
-            "subject": email_content["subject"],
-            "body": email_content["body"],
-            "channel": "email",
-            "decision": decision
-        }
-    else:
-        # Don't send emails for NURTURE, REVIEW, or NOT_QUALIFIED
-        logger.info(f"Lead {lead_data.get('lead_id')} decision '{decision}' - no immediate email sent")
+    # Always attempt to generate an email
+    if not email:
+        logger.warning(f"Lead {lead_data.get('lead_id')} has no email address")
         return None
+    
+    # Generate personalized email content
+    # (The content generator now handles both Success and Rejection logic)
+    email_content = generate_qualified_lead_email(lead_data)
+    
+    return {
+        "to_email": email,
+        "subject": email_content["subject"],
+        "body": email_content["body"],
+        "channel": "email",
+        "decision": decision
+    }
 
 
 async def send_communication(message_payload: dict):
@@ -57,10 +53,10 @@ async def send_communication(message_payload: dict):
         decision = message_payload.get("decision", "QUALIFIED")
         
         if not to_email:
-            logger.error("❌ Aborting email send: 'to_email' is missing!")
+            logger.error("[!] Aborting email send: 'to_email' is missing!")
             return {"status": "skipped", "reason": "No recipient email provided"}
 
-        logger.info(f"🚀 ATTEMPTING EMAIL SEND 🚀")
+        logger.info("[START] ATTEMPTING EMAIL SEND")
         logger.info(f"   FROM: {email_service.from_email}")
         logger.info(f"   TO:   {to_email}")
         logger.info(f"   SUBJ: {subject}")
@@ -73,7 +69,7 @@ async def send_communication(message_payload: dict):
         )
         
         if result["status"] == "sent":
-            logger.info(f"✅ Email successfully sent to {to_email}")
+            logger.info(f"[OK] Email successfully sent to {to_email}")
             return {
                 "status": "sent",
                 "channel": "email",
@@ -82,7 +78,7 @@ async def send_communication(message_payload: dict):
                 "decision": decision
             }
         else:
-            logger.error(f"❌ Failed to send email: {result.get('message')}")
+            logger.error(f"[!] Failed to send email: {result.get('message')}")
             return {
                 "status": "failed",
                 "channel": "email",
@@ -91,7 +87,7 @@ async def send_communication(message_payload: dict):
             }
             
     except Exception as e:
-        logger.error(f"❌ Error sending email: {e}")
+        logger.error(f"[!] Error sending email: {e}")
         return {
             "status": "error",
             "channel": "email",
