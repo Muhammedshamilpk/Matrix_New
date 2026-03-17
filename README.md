@@ -200,6 +200,13 @@ Edit `mcp/aggregator/main.py` - `HIGH_VALUE_INDUSTRIES` set
 - **AI/LLM**: Groq (Llama 3.1)
 - **Email**: SMTP (Gmail, SendGrid, SES, etc.)
 
+
+<img width="1644" height="808" alt="Screenshot 2026-01-10 141129" src="https://github.com/user-attachments/assets/a73281c6-8795-4d06-ad56-c1b24c88e3b6" />
+
+<img width="1886" height="907" alt="Screenshot 2026-01-07 171000" src="https://github.com/user-attachments/assets/fcf03bef-26ec-4b12-a4d0-54af61349e21" />
+
+
+
 ## 🤝 Contributing
 
 1. Fork the repository
