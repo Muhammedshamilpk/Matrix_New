@@ -7,7 +7,7 @@ import {
   Database, Fingerprint
 } from "lucide-react";
 
-export default function LeadModal({ lead, onClose }) {
+export default function LeadModal({ lead, onClose, viewMode = 'details' }) {
   if (!lead) return null;
 
   const data = lead.data || {};
@@ -26,184 +26,221 @@ export default function LeadModal({ lead, onClose }) {
 
   const status = getStatusVariant(lead.status);
 
+  // Email Generation Logic (Mirrors Backend)
+  const getEmailPreview = () => {
+    const isQualified = ["HOT", "QUALIFIED"].includes(lead.status);
+    const companyName = lead.company || "your company";
+    const name = lead.name || "there";
+    const telegramLink = "https://t.me/MatrixLead_2026_Bot";
+
+    let subject = "";
+    let body = "";
+
+    if (isQualified) {
+      if (lead.status === "HOT") subject = `Exclusive Opportunity for ${companyName}`;
+      else subject = `Great fit for ${companyName} - Let's connect`;
+
+      body = `Hi ${name},\n\nThank you for taking the time to share your details with us.\nWe’ve reviewed your information and your requirements look like a great fit 👍\n\nTo move forward quickly and give you instant updates, we’ve set up a dedicated Telegram assistant where you can:\n\n• Get faster responses\n• Share additional details\n• Receive updates and next steps instantly\n\n👉 **Join our Telegram Bot here:**\n${telegramLink}\n\nOnce you join, our system will guide you automatically.\n\nLooking forward to connecting with you.\n\nBest regards,\nThe MatrixLead Team`;
+    } else {
+      subject = "Regarding your application with MatrixLead";
+      body = `Hi ${name},\n\nThank you for reaching out and sharing your details with us.\n\nAfter reviewing the information provided, we feel that your current requirements may not be the right fit for our services at this time. Because of this, we won’t be able to move forward right now.\n\nThat said, we truly appreciate your interest, and you’re welcome to reach out again in the future if your needs change.\n\nIf you have any further questions or would like general information, feel free to say "Hi" to our assistant here:\n\n👉 ${telegramLink}\n\nWishing you all the best.\n\nKind regards,\nThe MatrixLead Team`;
+    }
+    return { subject, body };
+  };
+
   return (
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/95 backdrop-blur-xl flex items-center justify-center z-50 p-4 md:p-8"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-end z-50"
         onClick={onClose}
       >
         <motion.div
-          initial={{ scale: 0.95, opacity: 0, y: 30 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.95, opacity: 0, y: 30 }}
-          className="bg-zinc-950 border border-white/10 rounded-[2.5rem] w-full max-w-6xl max-h-[95vh] overflow-hidden flex flex-col shadow-[0_0_100px_-20px_rgba(0,255,100,0.15)] relative"
+          initial={{ x: "100%", opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={{ x: "100%", opacity: 0 }}
+          transition={{ type: "spring", damping: 25, stiffness: 200 }}
+          className="bg-zinc-950 border-l border-white/10 w-full max-w-2xl h-full shadow-2xl flex flex-col relative"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header Section */}
-          <div className="p-8 md:px-12 md:py-10 border-b border-white/5 bg-gradient-to-br from-white/[0.04] to-transparent shrink-0">
-            <button
-              onClick={onClose}
-              className="absolute top-10 right-10 p-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-gray-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${status.bg} ${status.color} ${status.border}`}>
-                    {lead.status}
-                  </div>
-                  <div className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/10 bg-white/5 text-gray-500">
-                    ID #{lead.id}
-                  </div>
+          <div className="p-8 border-b border-white/5 bg-zinc-900/50 shrink-0 flex items-center justify-between">
+            {viewMode === 'email' ? (
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-zinc-900 rounded-xl border border-white/5">
+                  <Mail className="w-6 h-6 text-purple-400" />
                 </div>
                 <div>
-                  <h2 className="text-5xl md:text-6xl font-bold tracking-tight text-white mb-2">{lead.name || "Anonymous Lead"}</h2>
-                  <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-gray-400 font-medium">
-                    <div className="flex items-center gap-2.5"><Mail className="w-4 h-4 text-green-400" /> {lead.email}</div>
-                    <div className="flex items-center gap-2.5"><Phone className="w-4 h-4 text-green-400" /> {lead.phone}</div>
-                    {lead.company && <div className="flex items-center gap-2.5"><Building2 className="w-4 h-4 text-green-400" /> {lead.company}</div>}
+                  <h2 className="text-xl font-bold text-white">Email Preview</h2>
+                  <p className="text-sm text-gray-500">for {lead.name}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <div>
+                  <h2 className="text-2xl font-bold text-white max-w-[300px] truncate">{lead.name || "Anonymous"}</h2>
+                  <div className="flex items-center gap-3 text-sm text-gray-400 mt-1">
+                    {lead.email && <div className="flex items-center gap-1.5"><Mail className="w-3 h-3" /> {lead.email}</div>}
                   </div>
                 </div>
+                <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${status.bg} ${status.color} ${status.border}`}>
+                  {lead.status}
+                </div>
               </div>
+            )}
 
-              <div className="flex items-end gap-10 pb-2">
-                <div className="text-right">
-                  <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1.5 font-mono">Match Score</p>
-                  <p className={`text-6xl font-black tabular-nums tracking-tighter ${lead.score >= 0.7 ? 'text-green-400' : lead.score >= 0.4 ? 'text-yellow-400' : 'text-red-400'}`}>
-                    {Math.round((lead.score || 0) * 100)}%
-                  </p>
-                </div>
-                <div className="h-16 w-px bg-white/10 hidden md:block" />
-                <div className="text-right">
-                  <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1.5 font-mono">Agent Conf.</p>
-                  <p className="text-5xl font-black text-white">{Math.round((lead.confidence || 0) * 100)}%</p>
-                </div>
-              </div>
-            </div>
+            <button
+              onClick={onClose}
+              className="p-2 rounded-full hover:bg-white/10 transition-colors text-gray-400 hover:text-white"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
 
-          {/* Content Area */}
-          <div className="flex-1 overflow-y-auto custom-scrollbar p-8 md:p-12 space-y-12">
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-12">
+          {/* Content Based on View Mode */}
+          <div className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-10">
 
-              {/* Left Column (2/3): Lead Deep Dive */}
-              <div className="xl:col-span-2 space-y-12">
+            {viewMode === 'email' ? (
+              // EMAIL MODE CONTENT
+              <div className="space-y-6">
+                <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Mail className="w-5 h-5 text-gray-400" />
+                    <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Automated Email Content</span>
+                  </div>
 
-                {/* Core Attribute Grid */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-[10px] uppercase text-gray-500 font-bold">Subject</label>
+                      <div className="text-white font-medium mt-1">{getEmailPreview().subject}</div>
+                    </div>
+                    <div className="h-px bg-white/5 w-full" />
+                    <div>
+                      <label className="text-[10px] uppercase text-gray-500 font-bold">Body</label>
+                      <div className="text-gray-300 text-sm whitespace-pre-wrap mt-2 leading-relaxed bg-black/20 p-4 rounded-xl border border-white/5 font-mono">
+                        {getEmailPreview().body.split(/(https?:\/\/[^\s]+)/g).map((part, i) => (
+                          part.match(/(https?:\/\/[^\s]+)/g) ? (
+                            <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30 font-bold transition-colors">
+                              {part}
+                            </a>
+                          ) : part
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-center">
+                  <p className="text-xs text-gray-500 italic">
+                    This email {["HOT", "QUALIFIED", "WARM", "NOT_QUALIFIED", "NURTURE", "REVIEW"].includes(lead.status) ? "was automatically queued/sent" : "will be sent"} based on the status <strong>{lead.status}</strong>.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              // DETAILS MODE CONTENT (Existing)
+              <>
+                {/* Score & Confidence */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-zinc-900/50 p-4 rounded-2xl border border-white/5 text-center">
+                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Match Score</p>
+                    <p className={`text-4xl font-black ${lead.score >= 0.7 ? 'text-green-400' : lead.score >= 0.4 ? 'text-yellow-400' : 'text-red-400'}`}>
+                      {Math.round((lead.score || 0) * 100)}%
+                    </p>
+                  </div>
+                  <div className="bg-zinc-900/50 p-4 rounded-2xl border border-white/5 text-center">
+                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Confidence</p>
+                    <p className="text-4xl font-black text-white">
+                      {Math.round((lead.confidence || 0) * 100)}%
+                    </p>
+                  </div>
+                </div>
+
+                {/* Submission Data */}
                 <section>
-                  <h3 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] mb-8 flex items-center gap-3">
-                    <ClipboardList className="w-4 h-4 text-green-500" /> Submission Inventory
+                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                    <ClipboardList className="w-4 h-4" /> Form Submission
                   </h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-5">
-                    <DetailItem icon={Briefcase} label="Job Title" value={lead.job_title || submission.job_title || "—"} />
-                    <DetailItem icon={User} label="Authority" value={lead.authority || submission.authority || "—"} />
-                    <DetailItem icon={Building2} label="Company Size" value={lead.company_size || submission.company_size || "—"} />
-                    <DetailItem icon={Globe} label="Website" value={lead.website || submission.website || "—"} isLink={true} />
-                    <DetailItem icon={DollarSign} label="Budget" value={lead.budget || submission.budget || "—"} />
-                    <DetailItem icon={Calendar} label="Timeline" value={lead.timeline || submission.timeline || "—"} />
-                    <DetailItem icon={Tag} label="Industry" value={lead.industry || submission.industry || "—"} />
-                    <DetailItem icon={Target} label="Lead Source" value={lead.source || submission.source || "—"} />
-                    <DetailItem icon={Zap} label="Current Tool" value={lead.current_solution || submission.current_solution || "—"} />
+                  <div className="grid grid-cols-2 gap-4">
+                    <DetailItem icon={Briefcase} label="User Role" value={lead.user_role || submission.user_role || lead.job_title} />
+                    <DetailItem icon={Shield} label="Decision Maker" value={lead.is_decision_maker || submission.is_decision_maker} />
+                    <DetailItem icon={Building2} label="Company Size" value={lead.company_size || submission.company_size} />
+                    <DetailItem icon={Globe} label="Website" value={lead.company_website || lead.website || submission.company_website} isLink />
+                    <DetailItem icon={Target} label="Intent" value={lead.intent_requirement || submission.intent_requirement} />
+                    <DetailItem icon={Activity} label="City" value={lead.city || submission.city} />
+                    <DetailItem icon={DollarSign} label="Budget Range" value={lead.budget_range || lead.budget || submission.budget_range} />
+                    <DetailItem icon={Calendar} label="Timeline" value={lead.implementation_timeline || lead.timeline || submission.implementation_timeline} />
+                    <DetailItem icon={Tag} label="Lead Source" value={lead.source || submission.source} />
                   </div>
                 </section>
 
-                {/* Narrative / Context Section */}
-                <section className="bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-10 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                    <MessageSquare className="w-32 h-32 text-green-500" />
-                  </div>
-                  <h3 className="text-[11px] font-black text-white uppercase tracking-[0.2em] mb-6">Qualification Narrative</h3>
-                  <div className="space-y-6 relative z-10">
-                    <div className="text-xl text-gray-200 leading-relaxed font-medium italic pr-12 whitespace-pre-wrap">
-                      {(typeof data.original_message === 'string' ? data.original_message : context.formatted_message) || submission.message || "No message provided."}
+                {/* CHAT HISTORY */}
+                {lead.messages && lead.messages.length > 0 && (
+                  <section className="bg-zinc-900/50 border border-white/10 rounded-2xl p-6 relative overflow-hidden backdrop-blur-sm">
+                    <h3 className="text-xs font-black text-blue-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
+                      <MessageSquare className="w-4 h-4 text-blue-500" /> Conversation History
+                    </h3>
+                    <div className="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-2">
+                      {lead.messages.map((msg, i) => (
+                        <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+                          <div className={`max-w-[85%] p-4 rounded-2xl text-xs font-medium leading-relaxed shadow-sm ${msg.role === 'user'
+                            ? 'bg-blue-600 text-white rounded-br-none'
+                            : 'bg-zinc-800 text-gray-200 rounded-bl-none border border-white/5'
+                            }`}>
+                            <div className="whitespace-pre-wrap">{msg.text}</div>
+                            <div className="mt-2 opacity-50 text-[10px] uppercase font-bold tracking-widest flex items-center gap-1">
+                              {msg.role === 'user' ? (msg.user_name || 'User') : 'Neo AI'} • {new Date(msg.timestamp || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    {context.pain_points && context.pain_points.length > 0 && (
-                      <div className="flex flex-wrap gap-2.5 pt-4">
-                        {context.pain_points.map((point, i) => (
-                          <span key={i} className="px-4 py-1.5 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-[10px] font-black uppercase tracking-widest">
-                            {point}
-                          </span>
-                        ))}
+                  </section>
+                )}
+
+                {/* Message / Narrative */}
+                {(data.original_message || submission.message) && (
+                  <section className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                    <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-3">Message</h3>
+                    <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">
+                      {data.original_message || submission.message}
+                    </p>
+                  </section>
+                )}
+
+                {/* Risk Assessment */}
+                <section>
+                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                    <Shield className="w-4 h-4" /> Risk Analysis
+                  </h3>
+                  <div className="space-y-2">
+                    {lead.risk_flags && lead.risk_flags.length > 0 ? (
+                      lead.risk_flags.map((risk, i) => (
+                        <div key={i} className="flex items-center gap-3 text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20">
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                          <span className="text-[10px] font-bold uppercase tracking-widest">{risk.replace(/_/g, ' ')}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex items-center gap-3 text-green-400 bg-green-500/10 p-3 rounded-xl border border-green-500/20">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest">No Risk Flags Detected</span>
                       </div>
                     )}
                   </div>
                 </section>
 
-                {/* RAW REASONING (The "Why") */}
+                {/* Raw Data */}
                 <section>
-                  <h3 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] mb-8 flex items-center gap-3">
-                    <Fingerprint className="w-4 h-4 text-purple-500" /> Intelligence Audit
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <SignalValue label="Identity Check" res={signals.name} />
-                    <SignalValue label="Email Sanctity" res={signals.email} />
-                    <SignalValue label="Company Verification" res={signals.company} />
-                    <SignalValue label="Message Intent" res={signals.message} />
+                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] mb-4">Raw Metadata</h3>
+                  <div className="bg-black/40 rounded-xl p-4 border border-white/5 text-[10px] text-gray-500 font-mono overflow-x-auto">
+                    <pre>{JSON.stringify(data, null, 2)}</pre>
                   </div>
                 </section>
-              </div>
+              </>
+            )}
 
-              {/* Right Column (1/3): Risk Profile & Summary */}
-              <div className="space-y-8">
-
-                {/* Threat Assessment */}
-                <section className="bg-zinc-900 border border-white/10 rounded-[2.5rem] p-8 space-y-8">
-                  <div>
-                    <h3 className="text-[11px] font-black text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
-                      <Shield className="w-4 h-4 text-red-500" /> Threat Assessment
-                    </h3>
-
-                    <div className="space-y-3">
-                      {lead.risk_flags && lead.risk_flags.length > 0 ? (
-                        lead.risk_flags.map((risk, i) => (
-                          <div key={i} className="flex items-center gap-4 text-red-400 bg-red-500/10 p-4 rounded-2xl border border-red-500/20 transition-all hover:bg-red-500/20">
-                            <AlertTriangle className="w-5 h-5 shrink-0" />
-                            <span className="text-[10px] font-black leading-none tracking-widest uppercase">{risk.replace(/_/g, ' ')}</span>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="flex items-center gap-4 text-green-400 bg-green-500/10 p-5 rounded-2xl border border-green-500/20">
-                          <CheckCircle2 className="w-5 h-5 shrink-0" />
-                          <span className="text-[10px] font-black tracking-widest uppercase">Clean Profile</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Summary Box */}
-                  <div className="pt-8 border-t border-white/5 space-y-4">
-                    <h4 className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Metadata Signature</h4>
-                    <div className="bg-black/40 p-5 rounded-2xl space-y-3 border border-white/5 font-mono text-[10px]">
-                      <MetaItem label="Created" value={new Date(lead.created_at).toLocaleString()} />
-                      <MetaItem label="Source" value={lead.source || "Web Form"} />
-                      <MetaItem label="Enriched" value={lead.enriched ? "TRUE" : "FALSE"} />
-                    </div>
-                  </div>
-                </section>
-
-                <div className="p-8 bg-gradient-to-br from-green-500/10 to-transparent border border-green-500/20 rounded-[2rem]">
-                  <p className="text-xs text-green-400 font-bold leading-relaxed">
-                    SYSTEM VERDICT: {lead.score > 0.7 ? 'Strong Alignment. Proceed to instant engagement.' : 'Processing. Monitor for further signals.'}
-                  </p>
-                </div>
-
-              </div>
-            </div>
-
-            {/* RAW DATA DUMP (EVERY DETAIL) */}
-            <section className="pt-12 border-t border-white/5">
-              <h3 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
-                <Database className="w-4 h-4" /> Technical Data Stream
-              </h3>
-              <div className="bg-black/60 rounded-3xl p-8 border border-white/5 font-mono text-[12px] text-gray-400 overflow-x-auto">
-                <pre>{JSON.stringify(data, null, 2)}</pre>
-              </div>
-            </section>
           </div>
         </motion.div>
       </motion.div>

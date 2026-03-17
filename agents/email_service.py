@@ -112,11 +112,11 @@ def generate_qualified_lead_email(lead_data: dict) -> dict:
     company = lead_data.get("company", "your company")
     decision = lead_data.get("decision", "QUALIFIED")
     
-    bot_username = os.getenv('TELEGRAM_BOT_USERNAME', 'MatrixLead_Bot')
+    bot_username = os.getenv('TELEGRAM_BOT_USERNAME', 'MatrixLead_2026_Bot')
     telegram_link = f"https://t.me/{bot_username}"
 
-    # SUCCESS PATH: HOT, QUALIFIED, WARM
-    if decision in ["HOT", "QUALIFIED", "WARM"]:
+    # SUCCESS PATH: HOT, QUALIFIED (WARM is now treated as Nurture)
+    if decision in ["HOT", "QUALIFIED"]:
         if decision == "HOT":
             subject = f"Exclusive Opportunity for {company}"
         elif decision == "QUALIFIED":
@@ -160,6 +160,10 @@ Thank you for reaching out and sharing your details with us.
 After reviewing the information provided, we feel that your current requirements may not be the right fit for our services at this time. Because of this, we won’t be able to move forward right now.
 
 That said, we truly appreciate your interest, and you’re welcome to reach out again in the future if your needs change.
+
+If you have any further questions or would like general information, feel free to say "Hi" to our assistant here:
+
+👉 {telegram_link}
 
 Wishing you all the best.
 

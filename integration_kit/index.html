@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatrixLead - AI Lead Qualification</title>
+    <link rel="stylesheet" href="style.css?v=3">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Poppins:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <!-- RemixIcon CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Matrix<span>Lead</span></div>
+        <nav>
+            <a href="#purpose">Purpose</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Matrix<span>Lead</span></h1>
+                <p class="hero-tagline">The Future of Lead Qualification</p>
+                <p class="subtitle">Let AI filter the noise so you can focus on the signal.</p>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section-contact">
+            <div class="container">
+                <div class="contact-wrapper">
+                    <!-- Left Column: Contact Info -->
+                    <div class="contact-info">
+                        <h2 class="section-title">Keep In Touch With Us</h2>
+                        <div class="title-underline"></div>
+                        <p class="contact-desc">Provide your business details and let Neo, our AI specialist, determine
+                            the best fit for your needs.</p>
+
+                        <div class="info-list">
+                            <div class="info-item">
+                                <div class="icon-box"><i class="ri-mail-send-line"></i></div>
+                                <div class="info-content">
+                                    <h4>Email us at:</h4>
+                                    <p><a href="mailto:matrixlead.test@gmail.com">matrixlead.test@gmail.com</a></p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="icon-box"><i class="ri-whatsapp-line"></i></div>
+                                <div class="info-content">
+                                    <h4>Connect Us on:</h4>
+                                    <p>WhatsApp</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Contact Form -->
+                    <div class="contact-form-card">
+                        <h3>Get in Touch</h3>
+                        <div class="title-underline"></div>
+
+                        <form class="contact-form" id="leadForm">
+                            <!-- 1. Personal & Contact Details -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" name="name" placeholder="Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Work Email *</label>
+                                    <input type="email" name="email" placeholder="example@company.com" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Phone / WhatsApp</label>
+                                    <input type="tel" name="phone" placeholder="+91 ...">
+                                </div>
+                                <div class="form-group">
+                                    <label>City *</label>
+                                    <input type="text" name="city" placeholder="City" required>
+                                </div>
+                            </div>
+
+                            <!-- 2. Company Details -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Company Name *</label>
+                                    <input type="text" name="company" placeholder="Business Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Company Website *</label>
+                                    <input type="url" name="website" placeholder="https://..." required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Company Size *</label>
+                                <select name="company_size" required>
+                                    <option value="">Select Size</option>
+                                    <option>1–10</option>
+                                    <option>11–50</option>
+                                    <option>51–200</option>
+                                    <option>200+</option>
+                                </select>
+                            </div>
+
+                            <!-- 3. Role & Authority -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Your Role *</label>
+                                    <select name="job_title" required>
+                                        <option value="">Select Role</option>
+                                        <option>Founder / CEO</option>
+                                        <option>Manager</option>
+                                        <option>Team Lead</option>
+                                        <option>Employee</option>
+                                        <option>Consultant</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Are you a decision-maker? *</label>
+                                    <select name="is_decision_maker" required>
+                                        <option value="">Select</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 4. Requirement / Intent -->
+                            <div class="form-group">
+                                <label>What are you looking for? *</label>
+                                <select name="intent" required>
+                                    <option value="">Select Intent</option>
+                                    <option>Lead qualification</option>
+                                    <option>Email automation</option>
+                                    <option>CRM integration</option>
+                                    <option>AI lead scoring</option>
+                                    <option>Just exploring</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Brief description of your need</label>
+                                <textarea name="message" placeholder="How can MatrixLead help you?" rows="3"></textarea>
+                            </div>
+
+                            <!-- 5. Budget & Timeline -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Budget Range *</label>
+                                    <select name="budget" required>
+                                        <option value="">Select Budget</option>
+                                        <option>Below ₹10k</option>
+                                        <option>₹10k – ₹50k</option>
+                                        <option>₹50k – ₹2L</option>
+                                        <option>₹2L+</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Implementation Timeline *</label>
+                                    <select name="timeline" required>
+                                        <option value="">Select Timeline</option>
+                                        <option>Immediately</option>
+                                        <option>1–3 months</option>
+                                        <option>3–6 months</option>
+                                        <option>Just researching</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-check">
+                                <input type="checkbox" id="terms" name="terms" required>
+                                <label for="terms">By registering I accept the TnC and Privacy Policy.</label>
+                            </div>
+
+                            <!-- Fake Recaptcha -->
+                            <div class="recaptcha-box">
+                                <div class="recaptcha-content">
+                                    <input type="checkbox" id="not-robot">
+                                    <label for="not-robot">I'm not a robot</label>
+                                </div>
+                                <div class="recaptcha-logo">
+                                    <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" alt="reCAPTCHA">
+                                    <span>reCAPTCHA</span>
+                                    <small>Privacy - Terms</small>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="submit-btn">SEND MESSAGE</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MatrixLead. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

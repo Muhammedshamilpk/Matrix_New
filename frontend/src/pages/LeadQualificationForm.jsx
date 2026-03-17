@@ -12,6 +12,7 @@ const LeadQualificationForm = () => {
         name: '',
         jobTitle: '',
         email: '',
+        password: '',
         phone: '',
         company: '',
 
@@ -41,6 +42,7 @@ const LeadQualificationForm = () => {
                 { name: 'name', label: 'Full Name', type: 'text', required: true, placeholder: 'Jane Doe' },
                 { name: 'jobTitle', label: 'Job Title', type: 'text', required: true, placeholder: 'VP of Marketing' },
                 { name: 'email', label: 'Work Email', type: 'email', required: true, placeholder: 'jane@company.com' },
+                { name: 'password', label: 'Create Password', type: 'password', required: true, placeholder: '********' },
                 { name: 'phone', label: 'Phone Number', type: 'tel', required: true, placeholder: '+1 (555) 000-0000' },
                 { name: 'company', label: 'Company Name', type: 'text', required: true, placeholder: 'Acme Enterprises' },
                 { name: 'website', label: 'Company Website', type: 'text', required: false, placeholder: 'www.acme.com' },
@@ -197,6 +199,7 @@ ${formData.message}
                 body: JSON.stringify({
                     name: formData.name,
                     email: formData.email,
+                    password: formData.password,
                     phone: formData.phone,
                     company: formData.company,
                     website: formData.website,
@@ -227,7 +230,10 @@ ${formData.message}
                 })
             });
 
-            if (!response.ok) throw new Error('Failed to submit');
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || 'Failed to submit');
+            }
             const lead = await response.json();
 
             // Poll for the result and logs with retries (up to 10 seconds)
@@ -275,7 +281,7 @@ ${formData.message}
 
         } catch (error) {
             console.error('Error:', error);
-            alert('Submission failed. Please try again.');
+            alert(`Submission failed: ${error.message}`);
         } finally {
             setIsSubmitting(false);
         }

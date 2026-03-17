@@ -1,62 +1,62 @@
 from pydantic import BaseModel, ConfigDict
-from typing import Optional, Any
+from typing import Optional
 from datetime import datetime
 
-
 class LeadCreate(BaseModel):
-    name: str
-    email: str
-    phone: str
-    company: Optional[str] = None
-    website: Optional[str] = None
-    job_title: Optional[str] = None
-    industry: Optional[str] = None
+    full_name: str
+    work_email: str
+    phone_whatsapp: Optional[str] = None
+    city: Optional[str] = None
+    company_name: Optional[str] = None
+    company_website: Optional[str] = None
     company_size: Optional[str] = None
-    timeline: Optional[str] = None
-    authority: Optional[str] = None
-    current_solution: Optional[str] = None
-    budget: Optional[str] = None
-    source: Optional[str] = None
-    data: Optional[Any] = None
-
+    user_role: Optional[str] = None
+    is_decision_maker: Optional[str] = None
+    intent_requirement: Optional[str] = None
+    requirement_description: Optional[str] = None
+    budget_range: Optional[str] = None
+    implementation_timeline: Optional[str] = None
 
 class LeadOut(BaseModel):
     id: int
-    name: str
-    email: str
-    phone: str
-    company: Optional[str]
-    website: Optional[str]
-    job_title: Optional[str]
-    industry: Optional[str]
-    company_size: Optional[str]
-    timeline: Optional[str]
-    authority: Optional[str]
-    current_solution: Optional[str]
-    budget: Optional[str]
-    source: Optional[str]
-    data: Optional[Any]
-
-    messages: Optional[list[dict]] = []
-    lastMessage: Optional[str] = None
-
+    full_name: str
+    work_email: str
+    phone_whatsapp: Optional[str] = None
+    city: Optional[str] = None
+    company_name: Optional[str] = None
+    company_website: Optional[str] = None
+    company_size: Optional[str] = None
+    user_role: Optional[str] = None
+    is_decision_maker: Optional[str] = None
+    intent_requirement: Optional[str] = None
+    requirement_description: Optional[str] = None
+    budget_range: Optional[str] = None
+    implementation_timeline: Optional[str] = None
+    
+    # Qualification Results
     status: str
     score: float
-    confidence: Optional[float]
-    risk_flags: Optional[Any]
-    enriched: Optional[bool]
+    created_at: datetime
+    
+    # Chat & Source
+    telegram_chat_id: Optional[str] = None
+    messages: Optional[list] = None
+    source: Optional[str] = None
 
-    created_at: Optional[datetime]
-    updated_at: Optional[datetime]
+    # System/Computed Properties
+    confidence: float = 0.0
+    risk_flags: list = []
+    data: dict = {}
 
-    model_config = ConfigDict(from_attributes=True)
-
-
-class LogOut(BaseModel):
-    id: int
-    lead_id: int
-    action: str
-    details: Optional[Any]
-    timestamp: datetime
+    # Aliases for UI
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    company: Optional[str] = None
+    website: Optional[str] = None
+    budget: Optional[str] = None
+    timeline: Optional[str] = None
+    job_title: Optional[str] = None
+    message: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)

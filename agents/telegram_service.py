@@ -38,7 +38,7 @@ class TelegramService:
             logger.error(f"Telegram Config Error: {e}")
             return None
 
-    def send_message(self, chat_id: str, text: str) -> Dict[str, Any]:
+    def send_message(self, chat_id: str, text: str, reply_markup: Optional[Dict] = None) -> Dict[str, Any]:
         """Send a text message to a chat_id."""
         if not self.token:
             logger.error("Telegram token not set.")
@@ -49,6 +49,8 @@ class TelegramService:
             "text": text,
             "parse_mode": "Markdown"
         }
+        if reply_markup:
+            payload["reply_markup"] = reply_markup
         
         try:
             resp = requests.post(f"{self.base_url}/sendMessage", json=payload)
