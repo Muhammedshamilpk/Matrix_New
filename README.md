@@ -18,8 +18,6 @@ MatrixLead.ai is an intelligent lead management system that automatically qualif
 - **Automatic sending** for HOT, QUALIFIED, and WARM leads
 - **Tier-based customization** (urgency, messaging, call-to-action)
 
-**📖 See [IMPROVEMENTS_SUMMARY.md](IMPROVEMENTS_SUMMARY.md) for quick overview**  
-**📚 See [IMPROVEMENTS.md](IMPROVEMENTS.md) for detailed documentation**
 
 ## 🎯 Features
 
@@ -185,11 +183,6 @@ Edit `mcp/aggregator/main.py` - `HIGH_VALUE_INDUSTRIES` set
 - Implement rate limiting
 - Add unsubscribe functionality for compliance
 
-## 📚 Documentation
-
-- **[IMPROVEMENTS_SUMMARY.md](IMPROVEMENTS_SUMMARY.md)** - Quick overview of recent improvements
-- **[IMPROVEMENTS.md](IMPROVEMENTS.md)** - Detailed documentation with examples
-- **[agents/.env.example](agents/.env.example)** - Email configuration template
 
 ## 🛠️ Tech Stack
 
@@ -207,25 +200,8 @@ Edit `mcp/aggregator/main.py` - `HIGH_VALUE_INDUSTRIES` set
 
 
 
-## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+## AUTHORS 
+## Muhammed Shamil PK
+## HRIDIKA KP
 
-## 📝 License
-
-[Your License Here]
-
-## 🆘 Support
-
-For issues or questions:
-1. Check [IMPROVEMENTS.md](IMPROVEMENTS.md) for troubleshooting
-2. Review logs: `docker-compose logs`
-3. Open an issue on GitHub
-
----
-
-**Built with ❤️ using AI-powered automation**
